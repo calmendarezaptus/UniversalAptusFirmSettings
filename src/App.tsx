@@ -17,6 +17,7 @@ import { cn } from '@/lib/utils'
 import { CALENDAR_URL } from '@/lib/api'
 import { useTheme } from '@/lib/ui'
 import { getConfig, patchConfig, restablecer, type ConfigResponse, type Seccion } from '@/lib/despacho'
+import { MenuButton } from '@/components/MenuButton'
 
 type Modal = { isOpen: boolean; type: StatusModalType; title: string; message: string }
 const uncertainOf = (error: unknown) => error instanceof Error && 'uncertain' in error && (error as { uncertain?: boolean }).uncertain === true
@@ -124,6 +125,7 @@ function App() {
               <div className="flex items-center gap-3">
                 <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Configuración del despacho</h1>
                 <ThemeMenu theme={theme} setTheme={setTheme} />
+                <MenuButton />
               </div>
               <p className="text-slate-500 text-sm mt-0.5">Cómo factura el despacho, responsables, conceptos, catálogos, membrete y CFDI</p>
             </div>
