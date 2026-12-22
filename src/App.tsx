@@ -38,7 +38,10 @@ const tabInicial = (): Tab => {
 
 function App() {
   // Nombre del impuesto del despacho (IVA, ITBIS…) desde su perfil; los textos lo leen con impuestoDespacho().
-  usePerfil()
+  const perfil = usePerfil()
+  // El CFDI es solo de México: fuera de México (según el país del perfil) su pestaña no se muestra. Sin perfil, como hoy.
+  const conCfdi = !perfil.pais || perfil.pais === 'MX'
+  const tabs = TABS.filter(t => conCfdi || t.id !== 'cfdi')
   const [theme, setTheme] = useTheme()
   const [organizationId, setOrganizationId] = useState<string | null>(null)
   const [statusModal, setStatusModal] = useState<Modal>({ isOpen: false, type: 'info', title: '', message: '' })
@@ -51,6 +54,7 @@ function App() {
   }, [])
 
   const [tab, setTab] = useState<Tab>(tabInicial)
+  useEffect(() => { if (!conCfdi && tab === 'cfdi') setTab('factura') }, [conCfdi, tab])
   useEffect(() => { try { localStorage.setItem('despacho_tab', tab) } catch { /* sin almacenamiento */ } }, [tab])
 
   // ── Configuración ──
@@ -144,7 +148,7 @@ function App() {
         {/* ── PESTAÑAS ───────────────────────────────────────────────────── */}
         <div className="relative z-10 mb-4 -mx-1 overflow-x-auto">
           <div className="flex gap-1 bg-slate-50 p-1 rounded-xl border border-slate-200 w-max mx-1" role="tablist" aria-label="Secciones">
-            {TABS.map(t => (
+            {tabs.map(t => (
               <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}
                 className={cn('px-3 py-2 text-xs sm:text-sm font-semibold rounded-lg flex items-center gap-1.5 whitespace-nowrap transition-all',
                   tab === t.id ? 'bg-white text-theme-text shadow-sm border border-slate-200' : 'text-slate-500 hover:bg-theme-light border border-transparent')}>
