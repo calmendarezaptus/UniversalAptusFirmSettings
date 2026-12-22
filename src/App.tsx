@@ -18,6 +18,7 @@ import { CALENDAR_URL } from '@/lib/api'
 import { useTheme } from '@/lib/ui'
 import { getConfig, patchConfig, restablecer, type ConfigResponse, type Seccion } from '@/lib/despacho'
 import { MenuButton } from '@/components/MenuButton'
+import { usePerfil } from '@/lib/perfil'
 
 type Modal = { isOpen: boolean; type: StatusModalType; title: string; message: string }
 const uncertainOf = (error: unknown) => error instanceof Error && 'uncertain' in error && (error as { uncertain?: boolean }).uncertain === true
@@ -36,6 +37,8 @@ const tabInicial = (): Tab => {
 }
 
 function App() {
+  // Nombre del impuesto del despacho (IVA, ITBIS…) desde su perfil; los textos lo leen con impuestoDespacho().
+  usePerfil()
   const [theme, setTheme] = useTheme()
   const [organizationId, setOrganizationId] = useState<string | null>(null)
   const [statusModal, setStatusModal] = useState<Modal>({ isOpen: false, type: 'info', title: '', message: '' })

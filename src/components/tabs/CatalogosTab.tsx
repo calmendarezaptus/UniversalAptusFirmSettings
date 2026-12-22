@@ -15,6 +15,7 @@ import {
 } from '@/lib/despacho'
 import { hintCls, Section } from './common'
 import { opcionesMoneda, useMonedas } from '@/lib/monedas'
+import { conImpuesto, impuestoDespacho } from '@/lib/perfil'
 
 type Row = Nivel | Tarea | Categoria
 const CATS: { id: Catalogo; label: string; singular: string; icon: typeof Layers; subtitle: string }[] = [
@@ -94,7 +95,7 @@ export function CatalogosTab({ org, run, saving }: { org: string; run: (action: 
       <p className="text-[11px] text-slate-500 flex flex-wrap gap-x-2">
         <span>{t.codigo_utbms ? `UTBMS ${t.codigo_utbms}` : 'Sin código UTBMS'}</span>
         <span className="text-slate-300">·</span>
-        {'facturable' in t ? <span>{Number(t.facturable) === 1 ? 'Facturable' : 'No facturable'}</span> : <span>{(t as Categoria).tipo === 'reembolso' ? 'Reembolso (sin IVA)' : 'Gasto (con IVA)'}</span>}
+        {'facturable' in t ? <span>{Number(t.facturable) === 1 ? 'Facturable' : 'No facturable'}</span> : <span>{(t as Categoria).tipo === 'reembolso' ? `Reembolso (sin ${impuestoDespacho()})` : `Gasto (con ${impuestoDespacho()})`}</span>}
       </p>
     )
   }
@@ -109,7 +110,7 @@ export function CatalogosTab({ org, run, saving }: { org: string; run: (action: 
           </button>
         ))}
       </div>
-      <Section icon={meta.icon} title={meta.label} subtitle={meta.subtitle}
+      <Section icon={meta.icon} title={meta.label} subtitle={conImpuesto(meta.subtitle, impuestoDespacho())}
         actions={
           <div className="flex flex-wrap items-center gap-3">
             {cat !== 'tipos-abogado' && (
@@ -184,7 +185,7 @@ export function CatalogosTab({ org, run, saving }: { org: string; run: (action: 
                         {(['gasto', 'reembolso'] as const).map(t => (
                           <button key={t} type="button" role="radio" aria-checked={form.tipo === t} onClick={() => setForm(f => ({ ...f, tipo: t }))}
                             className={cn('px-3 py-1.5 text-xs font-semibold rounded-md', form.tipo === t ? 'bg-gradient-to-r from-theme-from to-theme-to text-white shadow-sm' : 'text-slate-500 hover:bg-theme-light')}>
-                            {t === 'gasto' ? 'Gasto (con IVA)' : 'Reembolso (sin IVA)'}
+                            {t === 'gasto' ? `Gasto (con ${impuestoDespacho()})` : `Reembolso (sin ${impuestoDespacho()})`}
                           </button>
                         ))}
                       </div>

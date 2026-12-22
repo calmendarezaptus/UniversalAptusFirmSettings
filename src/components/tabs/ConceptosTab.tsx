@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils'
 import { gradientBtnCls } from '@/lib/ui'
 import { conceptoFalta, formatMoney, getArticulos, getConceptos, getFaltantes, ORIGEN_LABEL, patchConcepto, type Articulo, type Concepto, type Faltantes, type Option } from '@/lib/despacho'
 import { hintCls, Section } from './common'
+import { conImpuesto, impuestoDespacho } from '@/lib/perfil'
 
 const QUE_JUNTA: Record<string, string> = {
   honorarios: 'Todos los tiempos de la Prebill',
@@ -94,7 +95,7 @@ export function ConceptosTab({ org, run, saving }: { org: string; run: (action: 
               <li key={c.clave} className="py-3 grid grid-cols-1 lg:grid-cols-[200px_1fr_1fr_auto] gap-3 lg:items-center">
                 <div>
                   <p className="text-sm font-semibold text-slate-800">{c.nombre_es} <span className="text-slate-400 font-normal">/ {c.nombre_en}</span></p>
-                  <p className="text-[11px] text-slate-500">{QUE_JUNTA[c.clave] || c.clave}</p>
+                  <p className="text-[11px] text-slate-500">{conImpuesto(QUE_JUNTA[c.clave] || c.clave, impuestoDespacho())}</p>
                 </div>
                 {lado(c, 'es')}
                 {lado(c, 'en')}
