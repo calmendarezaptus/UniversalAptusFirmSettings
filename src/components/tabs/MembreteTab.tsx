@@ -7,7 +7,8 @@ import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { cn } from '@/lib/utils'
 import { inputCls, labelCls } from '@/lib/ui'
-import { cleanFormatos, diffSection, MONEDAS, type Config, type CuentaBancaria, type DatosDespacho } from '@/lib/despacho'
+import { opcionesMoneda, useMonedas } from '@/lib/monedas'
+import { cleanFormatos, diffSection, type Config, type CuentaBancaria, type DatosDespacho } from '@/lib/despacho'
 import { ChoiceCards, hintCls, SaveBar, Section, type ConfigTabProps } from './common'
 
 type Formatos = Config['formatos']
@@ -19,7 +20,8 @@ const CUENTA_CAMPOS: [keyof CuentaBancaria, string][] = [
   ['swift', 'SWIFT'], ['sucursal', 'Sucursal'], ['banco_corresponsal', 'Banco corresponsal'], ['notas', 'Notas'],
 ]
 
-export function MembreteTab({ config, saving, save, reset }: ConfigTabProps) {
+export function MembreteTab({ org, config, saving, save, reset }: ConfigTabProps) {
+  const monedas = useMonedas(org)
   const [draft, setDraft] = useState<Formatos>(() => pad(config.formatos))
   useEffect(() => setDraft(pad(config.formatos)), [config.formatos])
   const { patch, error } = useMemo(() => {
@@ -101,7 +103,7 @@ export function MembreteTab({ config, saving, save, reset }: ConfigTabProps) {
 
       <Section icon={Landmark} title="Datos de pago" subtitle="Cada formato imprime solo las cuentas de su moneda, o las que no tienen moneda. Hasta 6 cuentas."
         actions={draft.datos_bancarios.length < 6 && (
-          <Button type="button" variant="outline" size="sm" className="h-8 gap-1.5" disabled={saving} onClick={() => setF({ datos_bancarios: [...draft.datos_bancarios, { moneda: 'MXN' }] })}><Plus className="w-3.5 h-3.5" />Agregar cuenta</Button>
+          <Button type="button" variant="outline" size="sm" className="h-8 gap-1.5" disabled={saving} onClick={() => setF({ datos_bancarios: [...draft.datos_bancarios, { moneda: monedas.base }] })}><Plus className="w-3.5 h-3.5" />Agregar cuenta</Button>
         )}>
         {!draft.datos_bancarios.length && <p className="text-xs text-slate-500">Sin cuentas. Los formatos no mostrarán datos de pago.</p>}
         <div className="space-y-3">
@@ -114,7 +116,7 @@ export function MembreteTab({ config, saving, save, reset }: ConfigTabProps) {
                     <SelectTrigger className="h-8 w-36"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="todas">Cualquier moneda</SelectItem>
-                      {MONEDAS.map(m => <SelectItem key={m} value={m}>{m}</SelectItem>)}
+                      {opcionesMoneda(monedas, c.moneda).map(m => <SelectItem key={m} value={m}>{m}</SelectItem>)}
                     </SelectContent>
                   </Select>
                 </div>

@@ -42,6 +42,12 @@ test('catálogos: alta pide lo necesario; edición solo manda cambios', () => {
   assert.deepEqual(lib.buildNivel(nivel, f), {})
   assert.deepEqual(lib.buildNivel(nivel, { ...f, tarifas: { MXN: '1,000', USD: '', EUR: '40' } }), { tarifa_mxn: 1000, tarifa_usd: null, tarifa_eur: 40 })
   assert.deepEqual(lib.buildNivel(null, { ...lib.emptyForm(), nombre: ' Socio ', tarifas: { MXN: '3500', USD: '', EUR: '' } }), { nombre: 'Socio', tarifa_mxn: 3500 })
+  // Ríos Legal: niveles en DOP y USD; una tarifa vieja en EUR se conserva al editar
+  const dop = { id: 1, nombre: 'Abogado Asociado', tarifas: { USD: 100, DOP: 3600 } }
+  assert.deepEqual(Object.keys(lib.formFromNivel(dop, ['DOP', 'USD']).tarifas), ['DOP', 'USD'])
+  assert.deepEqual(Object.keys(lib.formFromNivel({ ...dop, tarifas: { EUR: 5 } }, ['DOP', 'USD']).tarifas), ['DOP', 'USD', 'EUR'])
+  assert.deepEqual(lib.buildNivel(dop, { ...lib.formFromNivel(dop, ['DOP', 'USD']), tarifas: { DOP: '4,000', USD: '100' } }), { tarifa_dop: 4000 })
+  assert.deepEqual(lib.buildNivel(null, { ...lib.emptyForm(['DOP', 'USD']), nombre: 'Socio', tarifas: { DOP: '5000', USD: '' } }), { nombre: 'Socio', tarifa_dop: 5000 })
   assert.throws(() => lib.buildNivel(null, { ...lib.emptyForm(), nombre: 'Socio' }), /al menos una tarifa/)
   assert.throws(() => lib.buildNivel(nivel, { ...f, tarifas: { ...f.tarifas, MXN: '9.999' } }), /MXN/)
 

@@ -10,10 +10,11 @@ import { cn } from '@/lib/utils'
 import { gradientBtnCls, inputCls, labelCls } from '@/lib/ui'
 import {
   buildCategoria, buildNivel, buildTarea, createItem, deleteNivel, emptyForm, formatMoney, formFromCategoria, formFromNivel, formFromTarea,
-  getCategorias, getNiveles, getTareas, MONEDAS, updateItem,
+  getCategorias, getNiveles, getTareas, updateItem,
   type Catalogo, type Categoria, type ItemForm, type Nivel, type Tarea,
 } from '@/lib/despacho'
 import { hintCls, Section } from './common'
+import { opcionesMoneda, useMonedas } from '@/lib/monedas'
 
 type Row = Nivel | Tarea | Categoria
 const CATS: { id: Catalogo; label: string; singular: string; icon: typeof Layers; subtitle: string }[] = [
@@ -24,6 +25,7 @@ const CATS: { id: Catalogo; label: string; singular: string; icon: typeof Layers
 const activo = (r: Row) => !('activo' in r) || Number(r.activo) === 1
 
 export function CatalogosTab({ org, run, saving }: { org: string; run: (action: () => Promise<void>, errorTitle: string) => Promise<void>; saving: boolean }) {
+  const monedas = useMonedas(org)
   const [cat, setCat] = useState<Catalogo>('tipos-abogado')
   const meta = CATS.find(c => c.id === cat)!
   const [rows, setRows] = useState<Record<Catalogo, Row[]>>({ 'tipos-abogado': [], 'tareas-estandar': [], 'categorias-gasto': [] })
@@ -43,10 +45,10 @@ export function CatalogosTab({ org, run, saving }: { org: string; run: (action: 
 
   // ── Alta / edición ──
   const [editing, setEditing] = useState<{ row: Row | null } | null>(null)
-  const [form, setForm] = useState<ItemForm>(emptyForm())
+  const [form, setForm] = useState<ItemForm>(() => emptyForm())
   const open = (row: Row | null) => {
     setEditing({ row })
-    setForm(!row ? emptyForm() : cat === 'tipos-abogado' ? formFromNivel(row as Nivel) : cat === 'tareas-estandar' ? formFromTarea(row as Tarea) : formFromCategoria(row as Categoria))
+    setForm(!row ? emptyForm(monedas.monedas) : cat === 'tipos-abogado' ? formFromNivel(row as Nivel, monedas.monedas) : cat === 'tareas-estandar' ? formFromTarea(row as Tarea) : formFromCategoria(row as Categoria))
   }
   const preview = useMemo(() => {
     if (!editing) return { body: {}, error: '' }
@@ -82,7 +84,7 @@ export function CatalogosTab({ org, run, saving }: { org: string; run: (action: 
       const n = r as Nivel
       return (
         <>
-          <p className="text-[11px] text-slate-500 flex flex-wrap gap-x-3">{MONEDAS.map(m => <span key={m}>{m}: {n.tarifas?.[m] == null ? '—' : formatMoney(n.tarifas[m]!)}</span>)}</p>
+          <p className="text-[11px] text-slate-500 flex flex-wrap gap-x-3">{opcionesMoneda(monedas, ...Object.keys(n.tarifas ?? {})).map(m => <span key={m}>{m}: {n.tarifas?.[m] == null ? '—' : formatMoney(n.tarifas[m]!)}</span>)}</p>
           {!!n.avisos_tarifa?.length && <p className="text-[11px] text-amber-700 flex items-center gap-1"><AlertTriangle className="w-3 h-3" />{n.avisos_tarifa.join(' · ')}</p>}
         </>
       )
@@ -157,7 +159,7 @@ export function CatalogosTab({ org, run, saving }: { org: string; run: (action: 
                   <div>
                     <p className={labelCls}>Tarifa por hora</p>
                     <div className="grid grid-cols-3 gap-3 mt-1">
-                      {MONEDAS.map(m => (
+                      {Object.keys(form.tarifas).map(m => (
                         <div key={m} className="space-y-1">
                           <Label htmlFor={`t-${m}`} className="text-[11px] text-slate-500">{m}</Label>
                           <Input id={`t-${m}`} inputMode="decimal" value={form.tarifas[m]} placeholder="—" onChange={e => setForm(f => ({ ...f, tarifas: { ...f.tarifas, [m]: e.target.value } }))} className={inputCls} />

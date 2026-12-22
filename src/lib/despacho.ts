@@ -5,8 +5,9 @@ import { API_BASE } from './api'
 // de factura y catálogos. No escribe en Books: los conceptos solo se ligan a artículos que ya existen.
 export interface Option { ID: string; display: string; secondary?: string; fotoUrl?: string }
 
-export const MONEDAS = ['MXN', 'USD', 'EUR'] as const
-export type Moneda = typeof MONEDAS[number]
+// Monedas: las del despacho (src/lib/monedas.ts); sin datos, MXN, USD y EUR como antes.
+export const MONEDAS: readonly string[] = ['MXN', 'USD', 'EUR']
+export type Moneda = string
 
 export type TipoFuente = 'campo_cliente' | 'rol_proyecto' | 'local'
 export interface Fuente { tipo: TipoFuente; campo?: string; rol?: string }
@@ -156,10 +157,12 @@ export function cleanFormatos(f: Config['formatos']): Config['formatos'] {
 }
 
 // ── Catálogos: formulario → cuerpo (solo lo que cambió al editar) ──
-export interface ItemForm { nombre: string; tarifas: Record<Moneda, string>; codigo_utbms: string; facturable: boolean; tipo: 'gasto' | 'reembolso'; activo: boolean }
+export interface ItemForm { nombre: string; tarifas: Record<string, string>; codigo_utbms: string; facturable: boolean; tipo: 'gasto' | 'reembolso'; activo: boolean }
 const money2 = (n: number | null | undefined) => n == null ? '' : Number(n).toFixed(2)
-export const emptyForm = (): ItemForm => ({ nombre: '', tarifas: { MXN: '', USD: '', EUR: '' }, codigo_utbms: '', facturable: true, tipo: 'gasto', activo: true })
-export const formFromNivel = (n: Nivel): ItemForm => ({ ...emptyForm(), nombre: n.nombre, tarifas: { MXN: money2(n.tarifas?.MXN), USD: money2(n.tarifas?.USD), EUR: money2(n.tarifas?.EUR) } })
+export const emptyForm = (monedas: readonly string[] = MONEDAS): ItemForm => ({ nombre: '', tarifas: Object.fromEntries(monedas.map(m => [m, ''])), codigo_utbms: '', facturable: true, tipo: 'gasto', activo: true })
+// Las monedas del despacho más las que ya tenga el nivel (una tarifa en EUR no se pierde al editar).
+export const formFromNivel = (n: Nivel, monedas: readonly string[] = MONEDAS): ItemForm => ({ ...emptyForm(), nombre: n.nombre,
+  tarifas: Object.fromEntries([...new Set([...monedas, ...Object.keys(n.tarifas ?? {})])].map(m => [m, money2(n.tarifas?.[m])])) })
 export const formFromTarea = (t: Tarea): ItemForm => ({ ...emptyForm(), nombre: t.nombre, codigo_utbms: t.codigo_utbms || '', facturable: Number(t.facturable) === 1, activo: Number(t.activo) === 1 })
 export const formFromCategoria = (c: Categoria): ItemForm => ({ ...emptyForm(), nombre: c.nombre, codigo_utbms: c.codigo_utbms || '', tipo: c.tipo, activo: Number(c.activo) === 1 })
 
@@ -177,13 +180,13 @@ export function buildNivel(before: Nivel | null, f: ItemForm): Record<string, un
   const nombre = f.nombre.trim()
   if (!nombre) throw new Error('Escribe el nombre del nivel.')
   if (!before || nombre !== before.nombre) body.nombre = nombre
-  for (const m of MONEDAS) {
+  for (const m of Object.keys(f.tarifas)) {
     const value = parseMonto(f.tarifas[m], `Tarifa en ${m}`)
     const prev = before?.tarifas?.[m] ?? null
     if (!before) { if (value !== null) body['tarifa_' + m.toLowerCase()] = value; continue }
     if (value !== (prev == null ? null : Number(prev))) body['tarifa_' + m.toLowerCase()] = value
   }
-  if (!before && !MONEDAS.some(m => ('tarifa_' + m.toLowerCase()) in body)) throw new Error('Indica al menos una tarifa por hora.')
+  if (!before && !Object.keys(f.tarifas).some(m => ('tarifa_' + m.toLowerCase()) in body)) throw new Error('Indica al menos una tarifa por hora.')
   return body
 }
 
