@@ -18,7 +18,7 @@ import { opcionesMoneda, useMonedas } from '@/lib/monedas'
 
 type Row = Nivel | Tarea | Categoria
 const CATS: { id: Catalogo; label: string; singular: string; icon: typeof Layers; subtitle: string }[] = [
-  { id: 'tipos-abogado', label: 'Niveles de abogado', singular: 'nivel', icon: Layers, subtitle: 'Socio, Asociado, Pasante… Cada nivel tiene su tarifa por hora en cada moneda (todos deberían tener MXN y USD). Cambiarla no afecta los tiempos ya capturados.' },
+  { id: 'tipos-abogado', label: 'Niveles de abogado', singular: 'nivel', icon: Layers, subtitle: 'Socio, Asociado, Pasante… Cada nivel tiene su tarifa por hora en cada moneda (todos deberían tener tarifa en las monedas del despacho). Cambiarla no afecta los tiempos ya capturados.' },
   { id: 'tareas-estandar', label: 'Tareas estándar', singular: 'tarea', icon: Wrench, subtitle: 'Las tareas de la captura de tiempos, para todos los proyectos. Una tarea no facturable hace que sus tiempos nazcan como no cobrables.' },
   { id: 'categorias-gasto', label: 'Categorías de gasto', singular: 'categoría', icon: Tags, subtitle: 'Clasifican los gastos. El tipo es el que toman sus gastos por omisión: gasto (con IVA) o reembolso (sin IVA).' },
 ]
